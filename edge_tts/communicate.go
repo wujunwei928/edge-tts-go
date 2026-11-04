@@ -3,7 +3,9 @@ package edge_tts
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log"
@@ -201,7 +203,7 @@ func ValidateStringParam(paramName, paramValue, pattern string) (string, error) 
 func NewCommunicate(text string, options ...CommunicateOption) (*Communicate, error) {
 	c := &Communicate{
 		text:           text,
-		voice:          "Microsoft Server Speech Text to Speech Voice (en-US, AriaNeural)",
+		voice:          "en-US-EmmaMultilingualNeural",
 		rate:           "+0%",
 		volume:         "+0%",
 		pitch:          "+0Hz",
@@ -293,6 +295,11 @@ func (c *Communicate) newWebSocketConn() (*websocket.Conn, error) {
 	for k, v := range WSS_HEADERS {
 		header.Set(k, v)
 	}
+	// 携带随机 muid Cookie
+	muid := make([]byte, 16)
+	if _, err := rand.Read(muid); err == nil {
+		header.Set("Cookie", fmt.Sprintf("muid=%s;", strings.ToUpper(hex.EncodeToString(muid))))
+	}
 
 	dialCtx, dialContextCancel := context.WithTimeout(context.Background(), time.Duration(c.receiveTimeout)*time.Second)
 	defer func() {
@@ -319,13 +326,9 @@ func (c *Communicate) Stream() ([]byte, error) {
 	var failed = make(chan error)
 	audioData := make([]byte, 0)
 	go func() {
-		defer func() {
-			close(finished)
-			close(failed)
-		}()
 		for {
 			receivedType, receivedData, receivedErr := conn.ReadMessage()
-			if receivedType == -1 && receivedData == nil && receivedErr != nil { //已经断开链接
+			if receivedErr != nil { //已经断开链接
 				failed <- receivedErr
 				return
 			}
@@ -338,6 +341,7 @@ func (c *Communicate) Stream() ([]byte, error) {
 					return
 				}
 				if string(textHeader["Path"]) == "turn.end" {
+					close(finished)
 					return
 				}
 			case websocket.BinaryMessage:
@@ -371,7 +375,11 @@ func (c *Communicate) Stream() ([]byte, error) {
 
 	select {
 	case <-finished:
-		return audioData, err
+		if len(audioData) == 0 {
+			// 部分已下线语音会静默返回空音频，显式报错而非输出空文件
+			return nil, NoAudioReceived
+		}
+		return audioData, nil
 	case errMessage := <-failed:
 		return nil, errMessage
 	}

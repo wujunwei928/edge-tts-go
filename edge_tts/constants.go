@@ -16,11 +16,11 @@ const (
 	VOICE_LIST_URL       = "https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/voices/list?trustedclienttoken=" + TRUSTED_CLIENT_TOKEN
 )
 
-const CHROMIUM_FULL_VERSION = "134.0.3124.66"
+const CHROMIUM_FULL_VERSION = "143.0.3650.75"
 
 var (
 	CHROMIUM_MAJOR_VERSION = strings.SplitN(CHROMIUM_FULL_VERSION, ".", 2)[0]
-	SEC_MS_GEC_VERSION     = fmt.Sprintf("1-%s", CHROMIUM_FULL_VERSION)
+	SEC_MS_GEC_VERSION     = fmt.Sprintf("2-%s", CHROMIUM_FULL_VERSION)
 
 	BASE_HEADERS = map[string]string{
 		"User-Agent":      fmt.Sprintf("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/%s.0.0.0 Safari/537.36 Edg/%s.0.0.0", CHROMIUM_MAJOR_VERSION, CHROMIUM_MAJOR_VERSION),

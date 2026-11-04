@@ -145,7 +145,7 @@ func init() {
 	// bind flags
 	rootCmd.Flags().StringVarP(&text, "text", "t", "", "what TTS will say")
 	rootCmd.Flags().StringVarP(&file, "file", "f", "", "same as --text but read from file")
-	rootCmd.Flags().StringVarP(&voice, "voice", "v", "en-US-AriaNeural", "voice for TTS")
+	rootCmd.Flags().StringVarP(&voice, "voice", "v", "en-US-EmmaMultilingualNeural", "voice for TTS")
 	rootCmd.Flags().StringVar(&rate, "rate", "+0%", "set TTS rate")
 	rootCmd.Flags().StringVar(&volume, "volume", "+0%", "set TTS volume")
 	rootCmd.Flags().StringVar(&pitch, "pitch", "+0Hz", "set TTS pitch")
